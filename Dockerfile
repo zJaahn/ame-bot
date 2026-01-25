@@ -13,6 +13,15 @@ FROM rust:${RUST_VERSION}-slim-bullseye AS build
 ARG APP_NAME
 WORKDIR /app
 
+# Install system build dependencies needed by some Rust crates (openssl-sys).
+# Keep the layer small by cleaning apt lists.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    pkg-config \
+    libssl-dev \
+    build-essential \
+    ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
 # Build the application.
 # Leverage a cache mount to /usr/local/cargo/registry/
 # for downloaded dependencies and a cache mount to /app/target/ for 
