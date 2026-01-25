@@ -8,19 +8,34 @@ services:
     env_file:
       - .env
 
-  ollama:
+  ollama-vulkan:
     image: ollama/ollama
-    container_name: ollama
+    profiles: [vulkan]
     devices:
       - /dev/kfd
       - /dev/dri
     volumes:
       - ollama:/root/.ollama
+    networks:
+      - ame-network
     ports:
       - 11434:11434
     environment:
       - OLLAMA_VULKAN=1
 
+
+  ollama:
+    image: ollama/ollama
+    profiles: [arm]
+    networks:
+        - ame-network
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - 11434:11434
+
 volumes:
   ollama:
 
+networks:
+  ame-network:
